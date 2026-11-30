@@ -37,6 +37,7 @@ import noticias.models  # noqa: F401  — registra tabla noticias (sitio Más BC
 import abuela.models  # noqa: F401  — registra tablas ab_* (panel interno de la murga: caja, ensayos, toques)
 import claves.models  # noqa: F401  — registra claves_programas + claves_renders (recortes del programa)
 import fundacion.models  # noqa: F401  — registra fundacion_actividades (agenda de la Fundación)
+import disponibilidad.models  # noqa: F401  — registra disp_ensayo_responses (relevamiento de disponibilidad)
 
 # Routers de cada módulo
 from agenda.router import router as agenda_api
@@ -56,6 +57,7 @@ from abuela.router import router as abuela_api
 from admin.router import router as admin_api  # panel de usuarios (sólo admin)
 from claves.router import router as claves_api  # recortes del programa (Fase C)
 from fundacion.router import router as fundacion_api  # agenda de la Fundación BCR
+from disponibilidad.router import router as disponibilidad_api  # relevamiento de disponibilidad
 
 
 # Crear tablas y ejecutar migraciones (incluido seed de efemérides si la tabla
@@ -220,6 +222,7 @@ app.include_router(abuela_api)
 app.include_router(admin_api)            # panel de usuarios (/api/admin/*, sólo admin)
 app.include_router(claves_api)           # recortes del programa Claves (/api/claves/*)
 app.include_router(fundacion_api)        # agenda de la Fundación BCR (/api/fundacion/*)
+app.include_router(disponibilidad_api)   # relevamiento de disponibilidad (/api/disponibilidad/*)
 
 
 # ---------------------------------------------------------
@@ -257,10 +260,22 @@ def _make_html_handlers(module: str):
     return redirect, index
 
 
-for _mod in ("lluvias", "social", "agenda", "semana-datos", "abuela", "claves", "canciones", "layout"):
+for _mod in ("lluvias", "social", "agenda", "semana-datos", "abuela", "claves", "canciones", "layout", "disponibilidad"):
     _redir, _idx = _make_html_handlers(_mod)
     app.get(f"/{_mod}")(_redir)
     app.get(f"/{_mod}/")(_idx)
+
+
+# Disponibilidad — vista de resultados en URL aparte (/disponibilidad/admin).
+# Sirve el MISMO SPA que la vista pública; el JS detecta la ruta y muestra sólo
+# los resultados (detrás de contraseña). El público no tiene ningún enlace a esta
+# vista. Se registra antes del mount estático para tener precedencia.
+@app.get("/disponibilidad/admin")
+async def _disponibilidad_admin():
+    return HTMLResponse(
+        content=get_module_html("disponibilidad"),
+        headers={"Cache-Control": "no-cache, must-revalidate"},
+    )
 
 
 # Bot — página de revisión/aprobación de la coyuntura automática. Protegida por
@@ -466,6 +481,7 @@ app.mount("/abuela", NoCacheStaticFiles(directory=os.path.join(STATIC_DIR, "abue
 app.mount("/canciones", NoCacheStaticFiles(directory=os.path.join(STATIC_DIR, "canciones"), html=False), name="canciones_ui")
 # Armador de placas de cobertura (editor de imágenes client-side para redes).
 app.mount("/layout", NoCacheStaticFiles(directory=os.path.join(STATIC_DIR, "layout"), html=False), name="layout_ui")
+app.mount("/disponibilidad", NoCacheStaticFiles(directory=os.path.join(STATIC_DIR, "disponibilidad"), html=False), name="disponibilidad_ui")
 
 # Prototipo de la nueva web institucional (HTML estáticos autocontenidos). El hub
 # lo abre en /portal/bcr_home_mvp_34.html; las páginas se enlazan entre sí por
