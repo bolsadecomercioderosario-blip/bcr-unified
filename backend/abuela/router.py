@@ -107,6 +107,30 @@ def backup(k: str = "", db: Session = Depends(get_db)):
     }
 
 
+@router.get("/export")
+def export_full(k: str = "", db: Session = Depends(get_db)):
+    """Export FIEL de todas las tablas ab_* (con IDs y todas las columnas),
+    para migrar la base de un servidor a otro sin pérdida. Token de solo lectura
+    por query (?k=), igual que /backup."""
+    if not k or (k != _BACKUP_TOKEN and k != _PASSWORD):
+        raise HTTPException(status_code=401, detail="Acceso restringido.")
+
+    tablas = [m.Murguista, m.CajaMov, m.Remera, m.Toque, m.ToqueAsist, m.Ensayo, m.EnsayoAsist]
+
+    def dump(model):
+        cols = [c.name for c in model.__table__.columns]
+        return {
+            "columns": cols,
+            "rows": [[getattr(r, c) for c in cols] for r in db.query(model).all()],
+        }
+
+    from datetime import datetime as _dt
+    return {
+        "generado": _dt.utcnow().isoformat(timespec="seconds") + "Z",
+        "tablas": {model.__tablename__: dump(model) for model in tablas},
+    }
+
+
 @router.get("/roster")
 def roster(_: bool = A, db: Session = Depends(get_db)):
     rows = db.query(m.Murguista).order_by(m.Murguista.activo.desc(), m.Murguista.orden).all()
