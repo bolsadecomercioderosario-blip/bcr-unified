@@ -114,6 +114,18 @@
             gap: 1.25rem;
             margin-top: 1rem;
         }
+        .tools-section { margin-top: 2rem; }
+        .tools-section:first-of-type { margin-top: 1.25rem; }
+        .tools-section .tools-grid { margin-top: 0; }
+        .section-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text-muted);
+            margin: 0 0 0.85rem;
+            text-align: left;
+        }
 
         .tool-card {
             background: var(--bg-card);
@@ -271,56 +283,72 @@
             <h1>Hub de Herramientas</h1>
         </div>
 
-        <div class="tools-grid">
-            <a href="/agenda" class="tool-card agenda" id="tool-agenda">
-                <div class="tool-icon">📋</div>
-                <h3>Agenda</h3>
-            </a>
+        <!-- Principales -->
+        <section class="tools-section">
+            <h2 class="section-title">Principales</h2>
+            <div class="tools-grid">
+                <a href="/agenda" class="tool-card agenda" id="tool-agenda">
+                    <div class="tool-icon">📋</div>
+                    <h3>Agenda</h3>
+                </a>
 
-            <a href="/lluvias" class="tool-card rain" id="tool-lluvias">
-                <div class="tool-icon">☔</div>
-                <h3>Reporte de Lluvias</h3>
-            </a>
+                <a href="/layout" class="tool-card social" id="tool-layout">
+                    <div class="tool-icon">🖼️</div>
+                    <h3>Placas</h3>
+                    <span class="tool-badge">Cobertura</span>
+                </a>
+            </div>
+        </section>
 
-            <a href="/social" class="tool-card social" id="tool-social">
-                <div class="tool-icon">📱</div>
-                <h3>Comunicados</h3>
-            </a>
+        <!-- Uso frecuente -->
+        <section class="tools-section">
+            <h2 class="section-title">Uso frecuente</h2>
+            <div class="tools-grid">
+                <a href="/lluvias" class="tool-card rain" id="tool-lluvias">
+                    <div class="tool-icon">☔</div>
+                    <h3>Reporte de Lluvias</h3>
+                </a>
 
-            <a href="/semana-datos" class="tool-card data" id="tool-semana-datos">
-                <div class="tool-icon">📊</div>
-                <h3>La Semana en Datos</h3>
-            </a>
+                <a href="/social" class="tool-card social" id="tool-social">
+                    <div class="tool-icon">📱</div>
+                    <h3>Comunicados</h3>
+                </a>
+            </div>
+        </section>
 
-            <a href="/noticias/" class="tool-card news" id="tool-noticias">
-                <div class="tool-icon">📰</div>
-                <h3>Noticias</h3>
-                <span class="tool-badge">MásBCR</span>
-            </a>
+        <!-- Más herramientas -->
+        <section class="tools-section">
+            <h2 class="section-title">Más herramientas</h2>
+            <div class="tools-grid">
+                <a href="/semana-datos" class="tool-card data" id="tool-semana-datos">
+                    <div class="tool-icon">📊</div>
+                    <h3>La Semana en Datos</h3>
+                </a>
 
-            <a href="/portal/bcr_home_mvp_34.html" target="_blank" rel="noopener noreferrer" class="tool-card web" id="tool-web">
-                <div class="tool-icon">🌐</div>
-                <h3>Web</h3>
-            </a>
+                <a href="/claves" class="tool-card bot" id="tool-claves">
+                    <div class="tool-icon">🎬</div>
+                    <h3>Claves — Recortes</h3>
+                </a>
 
-            <a href="/claves" class="tool-card bot" id="tool-claves">
-                <div class="tool-icon">🎬</div>
-                <h3>Claves — Recortes</h3>
-            </a>
+                <a href="/portal/bcr_home_mvp_34.html" target="_blank" rel="noopener noreferrer" class="tool-card web" id="tool-web">
+                    <div class="tool-icon">🌐</div>
+                    <h3>Web</h3>
+                </a>
 
-            <a href="/layout" class="tool-card social" id="tool-layout">
-                <div class="tool-icon">🖼️</div>
-                <h3>Placas</h3>
-                <span class="tool-badge">Cobertura</span>
-            </a>
+                <a href="/noticias/" class="tool-card news" id="tool-noticias">
+                    <div class="tool-icon">📰</div>
+                    <h3>Noticias</h3>
+                    <span class="tool-badge">MásBCR</span>
+                </a>
 
-            <!-- Sólo visible para administradores (se revela vía /api/auth/me). -->
-            <a href="/admin" class="tool-card" id="tool-admin" style="display:none;">
-                <div class="tool-icon">⚙️</div>
-                <h3>Usuarios</h3>
-                <span class="tool-badge">Admin</span>
-            </a>
-        </div>
+                <!-- Sólo visible para administradores (se revela vía /api/auth/me). -->
+                <a href="/admin" class="tool-card" id="tool-admin" style="display:none;">
+                    <div class="tool-icon">⚙️</div>
+                    <h3>Usuarios</h3>
+                    <span class="tool-badge">Admin</span>
+                </a>
+            </div>
+        </section>
 
         <div class="footer-text">
             Área de Comunicación BCR — Herramientas internas
