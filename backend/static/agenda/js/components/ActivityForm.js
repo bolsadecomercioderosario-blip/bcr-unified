@@ -737,8 +737,9 @@ export function renderActivityForm(container, preData = null) {
                     <input id="cn-search" type="text" autocomplete="off" placeholder="Escribí un nombre o cargo…" style="width:100%;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 11px;font-family:inherit;font-size:.86rem;">
                     <div id="cn-results" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 3px);background:#fff;border:1px solid #d7dee6;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:240px;overflow-y:auto;z-index:5;"></div>
                   </div>
+                  <div id="cn-sugg" style="display:none;"></div>
                   <div id="cn-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
-                  <button type="button" id="cn-gen" class="btn-primary" style="width:100%;margin-top:10px;border-radius:9px;">Generar copy de Conectados</button>
+                  <button type="button" id="cn-gen" class="btn-primary" style="width:100%;margin-top:10px;border-radius:9px;">Generar</button>
                 </div>
                 <div id="cn-msgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#f8fafc;"></div>
                 <div style="padding:10px 12px;border-top:1px solid #e5e7eb;display:flex;flex-direction:column;gap:8px;">
@@ -762,10 +763,28 @@ export function renderActivityForm(container, preData = null) {
             const btnGen = ov.querySelector('#cn-gen');
 
             const selected = [];  // {n, c, r, free}
+            let suggestions = []; // personas detectadas en la actividad, aún no agregadas
             const has = name => selected.some(s => norm(s.n) === norm(name));
-            const addPersona = p => { if (!has(p.n)) { selected.push({ n: p.n, c: cargoCopy(p), r: p.r == null ? 15 : p.r }); renderChips(); } };
+            const addPersona = p => { if (!has(p.n)) { selected.push({ n: p.n, c: cargoCopy(p), r: p.r == null ? 15 : p.r }); renderChips(); renderSugg(); } };
             const addFree = name => { name = (name || '').trim(); if (name && !has(name)) { selected.push({ n: name, c: '', r: 15, free: true }); renderChips(); } };
-            const removeAt = i => { selected.splice(i, 1); renderChips(); };
+            const removeAt = i => { selected.splice(i, 1); renderChips(); renderSugg(); };
+
+            function renderSugg() {
+                const box = ov.querySelector('#cn-sugg');
+                const list = suggestions.filter(p => !has(p.n));
+                if (!list.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+                box.style.display = 'block';
+                box.innerHTML = '<div style="font-size:.74rem;color:#64748b;margin:9px 0 5px;">Sugeridos de la actividad · tocá para agregar</div>';
+                const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+                list.forEach(p => {
+                    const b = document.createElement('button'); b.type = 'button';
+                    b.style.cssText = 'display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px dashed #a5b4fc;color:#4338ca;border-radius:999px;padding:3px 9px;font-size:.78rem;cursor:pointer;';
+                    b.innerHTML = '➕ <b style="font-weight:600;">' + escAttr(p.n) + '</b> <span style="opacity:.65;">· ' + escAttr(p.c) + '</span>';
+                    b.onclick = () => addPersona(p);
+                    wrap.appendChild(b);
+                });
+                box.appendChild(wrap);
+            }
 
             function renderChips() {
                 chipsEl.innerHTML = '';
@@ -812,14 +831,13 @@ export function renderActivityForm(container, preData = null) {
             document.addEventListener('click', onDocClick);
             const closeOv = () => { document.removeEventListener('click', onDocClick); ov.remove(); };
 
-            // Pre-seed: intenta matchear los participantes ya cargados contra la base.
-            const seedText = [(container.querySelector('[name="participants"]') || {}).value, (container.querySelector('[name="participants_me"]') || {}).value].filter(Boolean).join(', ');
-            if (seedText) {
-                seedText.split(/[,;\n]+/).map(t => t.trim()).filter(Boolean).forEach(tok => {
-                    const p = PERSONAS.find(pp => norm(tok).includes(norm(pp.n)) || norm(pp.n).includes(norm(tok)));
-                    if (p) addPersona(p);
-                });
-            }
+            // Sugeridos: personas de la base detectadas en participantes, notas internas o descripción.
+            const buildSuggestions = () => {
+                const g = n => { const el = container.querySelector(`[name="${n}"]`); return el ? (el.value || '') : ''; };
+                const txt = norm([g('participants'), g('participants_me'), g('comunicacion_notes'), g('description')].filter(Boolean).join('  ·  '));
+                suggestions = txt ? PERSONAS.filter(p => txt.includes(norm(p.n))) : [];
+                renderSugg();
+            };
 
             // ---- chat ----
             const history = [];
@@ -869,6 +887,7 @@ export function renderActivityForm(container, preData = null) {
             btnUse.onclick = () => { if (lastAssistant) txtLi.value = lastAssistant; closeOv(); };
 
             renderChips();
+            buildSuggestions();
             search.focus();
         };
 
