@@ -731,17 +731,17 @@ export function renderActivityForm(container, preData = null) {
                   <div style="font-weight:700;color:#193363;display:flex;align-items:center;gap:.4rem;"><i data-lucide="sparkles" style="width:18px;height:18px;"></i> Asistente de copy · Conectados</div>
                   <button type="button" id="cn-close" style="border:none;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;">✕</button>
                 </div>
-                <div id="cn-picker" style="padding:12px 16px;border-bottom:1px solid #eef2f7;background:#fafbfc;">
+                <div id="cn-picker" style="flex:none;padding:12px 16px;border-bottom:1px solid #eef2f7;background:#fafbfc;">
                   <div style="font-size:.78rem;color:#475569;font-weight:600;margin-bottom:6px;">¿Quiénes estuvieron? Buscá y elegí de la lista (o agregá nombres libres)</div>
                   <div style="position:relative;">
                     <input id="cn-search" type="text" autocomplete="off" placeholder="Escribí un nombre o cargo…" style="width:100%;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 11px;font-family:inherit;font-size:.86rem;">
                     <div id="cn-results" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 3px);background:#fff;border:1px solid #d7dee6;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:240px;overflow-y:auto;z-index:5;"></div>
                   </div>
-                  <div id="cn-sugg" style="display:none;"></div>
-                  <div id="cn-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+                  <div id="cn-sugg" style="display:none;max-height:92px;overflow-y:auto;"></div>
+                  <div id="cn-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:112px;overflow-y:auto;"></div>
                   <button type="button" id="cn-gen" class="btn-primary" style="width:100%;margin-top:10px;border-radius:9px;">Generar</button>
                 </div>
-                <div id="cn-msgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#f8fafc;"></div>
+                <div id="cn-msgs" style="flex:1;min-height:120px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#f8fafc;"></div>
                 <div style="padding:10px 12px;border-top:1px solid #e5e7eb;display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;gap:8px;">
                     <textarea id="cn-input" rows="1" placeholder="Pedile un cambio… (ej: agregá a Juan Pérez, sacá el último párrafo)" style="flex:1;resize:none;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-family:inherit;font-size:.9rem;max-height:120px;"></textarea>
