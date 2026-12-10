@@ -306,6 +306,22 @@ class CopyChatRequest(BaseModel):
     contexto: Optional[str] = ""   # datos de la actividad (título, descripción, lugar, etc.)
 
 
+class ConectadosAsistente(BaseModel):
+    # Un presente elegido en el selector de personas del asistente de Conectados.
+    nombre: str
+    cargo: Optional[str] = ""   # cargo YA resuelto a mostrar (ej. "Directivo", "Secretario")
+    rango: Optional[int] = 50   # orden jerárquico (menor = más arriba)
+
+
+class ConectadosChatRequest(BaseModel):
+    # Asistente del copy de Conectados/LinkedIn: parte del copy de IG (idéntico)
+    # y le suma el bloque de presencias con los asistentes elegidos.
+    messages: List[CopyChatMessage] = []
+    ig_copy: Optional[str] = ""           # copy de Instagram ya completo (va arriba, igual)
+    asistentes: List[ConectadosAsistente] = []
+    contexto: Optional[str] = ""          # datos de la actividad
+
+
 # Efemérides y Aniversarios (recurrentes anuales — sin año)
 class Efemeride(Base):
     __tablename__ = "efemerides"

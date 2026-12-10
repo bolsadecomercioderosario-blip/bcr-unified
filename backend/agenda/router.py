@@ -214,6 +214,55 @@ def copy_chat(request: agenda_models.CopyChatRequest,
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.post("/conectados-chat")
+def conectados_chat(request: agenda_models.ConectadosChatRequest,
+                    _: str = Depends(require_roles(ROLE_COMUNICACION))):
+    """Asistente del copy de Conectados/LinkedIn: parte del copy de IG idéntico
+    y le suma el bloque de presencias con los asistentes elegidos."""
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="OPENAI_API_KEY no está configurada en el servidor.")
+    if not request.messages:
+        raise HTTPException(status_code=400, detail="Faltan mensajes.")
+
+    from agenda.conectados_skill import CONECTADOS_SKILL
+
+    system = CONECTADOS_SKILL
+    ig = (request.ig_copy or "").strip()
+    if ig:
+        system += "\n\n# COPY DE INSTAGRAM (va IDÉNTICO arriba, no lo cambies):\n" + ig[:6000]
+
+    # Asistentes ya resueltos (cargo a usar + rango), ordenados por jerarquía.
+    asis = sorted(request.asistentes or [], key=lambda a: (a.rango if a.rango is not None else 50))
+    if asis:
+        lineas = []
+        for a in asis:
+            nombre = (a.nombre or "").strip()
+            if not nombre:
+                continue
+            cargo = (a.cargo or "").strip()
+            lineas.append(f"- {nombre}" + (f" — {cargo}" if cargo else " — (sin cargo)"))
+        if lineas:
+            system += ("\n\n# ASISTENTES (en orden jerárquico; usá exactamente este cargo):\n"
+                       + "\n".join(lineas))
+
+    messages = [{"role": "system", "content": system}]
+    if (request.contexto or "").strip():
+        messages.append({"role": "system",
+                         "content": "Datos de la actividad (contexto):\n" + request.contexto.strip()[:2500]})
+    for m in request.messages[-20:]:
+        role = m.role if m.role in ("user", "assistant") else "user"
+        messages.append({"role": role, "content": (m.content or "")[:4000]})
+
+    try:
+        resp = openai.OpenAI(api_key=api_key).chat.completions.create(
+            model=_COPY_CHAT_MODEL, messages=messages, temperature=0.4,
+        )
+        return {"reply": (resp.choices[0].message.content or "").strip()}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # ---------------------------------------------------------
 # Upload de imágenes del newsletter Conectados (Cloudinary + fallback local)
 # ---------------------------------------------------------

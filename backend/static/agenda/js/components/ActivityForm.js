@@ -1,6 +1,7 @@
 import { state, addActivity, updateActivity, deleteActivity, hideActivity } from '../state.js';
 import { getRole, getAreaSlug } from '../role.js';
 import { SEC_RESPONSABLES } from '../constants.js';
+import { PERSONAS, cargoCopy } from '../data/personas.js';
 // Nota: los botones de "Generar con IA" en este modal se sacaron por seguridad
 // (no exponer la API key de OpenAI desde un endpoint público). La generación
 // IA queda sólo en el botón del bloque de Conectados.
@@ -477,9 +478,14 @@ export function renderActivityForm(container, preData = null) {
                         <div class="form-group" style="margin-top: 1.5rem;">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="margin: 0;">Copy LinkedIn / Conectados</label>
-                                <button type="button" id="btn-copy-li" class="btn-primary" style="width: auto; padding: 0.35rem 0.6rem; font-size: 0.75rem; background: #64748b; border-radius: 4px; display: flex; align-items: center; gap: 0.4rem;" title="Copiar al portapapeles">
-                                    <i data-lucide="copy" style="width: 14px; height: 14px;"></i> Copiar
-                                </button>
+                                <div style="display: flex; gap: 0.4rem;">
+                                    <button type="button" id="btn-ia-li" class="btn-primary" style="width: auto; padding: 0.35rem 0.6rem; font-size: 0.75rem; background: #7c3aed; border-radius: 4px; display: flex; align-items: center; gap: 0.4rem;" title="Asistente de Conectados (toma el copy de Instagram y suma las presencias)">
+                                        <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> Conectados
+                                    </button>
+                                    <button type="button" id="btn-copy-li" class="btn-primary" style="width: auto; padding: 0.35rem 0.6rem; font-size: 0.75rem; background: #64748b; border-radius: 4px; display: flex; align-items: center; gap: 0.4rem;" title="Copiar al portapapeles">
+                                        <i data-lucide="copy" style="width: 14px; height: 14px;"></i> Copiar
+                                    </button>
+                                </div>
                             </div>
                             <textarea name="copy_linkedin" id="copy-li" rows="6" style="font-size: 0.85rem; border-radius: 6px;">${escAttr(act.copy_linkedin)}</textarea>
                         </div>
@@ -707,6 +713,177 @@ export function renderActivityForm(container, preData = null) {
 
         const btnIa = container.querySelector('#btn-ia-ig');
         if (btnIa) btnIa.onclick = openCopyChat;
+
+        // --- Asistente de copy de CONECTADOS / LinkedIn ---
+        const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+        const openConectadosChat = () => {
+            if (document.getElementById('cnchat-ov')) return;
+            const igCopy = (txtIg.value || '').trim();
+            if (!igCopy) { alert('Primero completá el copy de Instagram.'); return; }
+
+            const ov = document.createElement('div');
+            ov.id = 'cnchat-ov';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;';
+            ov.innerHTML = `
+              <div style="background:#fff;border-radius:14px;width:100%;max-width:600px;height:min(88vh,780px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e5e7eb;">
+                  <div style="font-weight:700;color:#193363;display:flex;align-items:center;gap:.4rem;"><i data-lucide="sparkles" style="width:18px;height:18px;"></i> Asistente de copy · Conectados</div>
+                  <button type="button" id="cn-close" style="border:none;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;">✕</button>
+                </div>
+                <div id="cn-picker" style="padding:12px 16px;border-bottom:1px solid #eef2f7;background:#fafbfc;">
+                  <div style="font-size:.78rem;color:#475569;font-weight:600;margin-bottom:6px;">¿Quiénes estuvieron? Buscá y elegí de la lista (o agregá nombres libres)</div>
+                  <div style="position:relative;">
+                    <input id="cn-search" type="text" autocomplete="off" placeholder="Escribí un nombre o cargo…" style="width:100%;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 11px;font-family:inherit;font-size:.86rem;">
+                    <div id="cn-results" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 3px);background:#fff;border:1px solid #d7dee6;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-height:240px;overflow-y:auto;z-index:5;"></div>
+                  </div>
+                  <div id="cn-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+                  <button type="button" id="cn-gen" class="btn-primary" style="width:100%;margin-top:10px;border-radius:9px;">Generar copy de Conectados</button>
+                </div>
+                <div id="cn-msgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#f8fafc;"></div>
+                <div style="padding:10px 12px;border-top:1px solid #e5e7eb;display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;gap:8px;">
+                    <textarea id="cn-input" rows="1" placeholder="Pedile un cambio… (ej: agregá a Juan Pérez, sacá el último párrafo)" style="flex:1;resize:none;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-family:inherit;font-size:.9rem;max-height:120px;"></textarea>
+                    <button type="button" id="cn-send" class="btn-primary" style="width:auto;padding:0 16px;border-radius:10px;">Enviar</button>
+                  </div>
+                  <button type="button" id="cn-use" class="btn-primary" style="width:100%;background:#16a34a;border-radius:10px;display:none;">Usar este copy</button>
+                </div>
+              </div>`;
+            document.body.appendChild(ov);
+            if (window.lucide) window.lucide.createIcons();
+
+            const search = ov.querySelector('#cn-search');
+            const results = ov.querySelector('#cn-results');
+            const chipsEl = ov.querySelector('#cn-chips');
+            const msgsEl = ov.querySelector('#cn-msgs');
+            const input = ov.querySelector('#cn-input');
+            const btnSend = ov.querySelector('#cn-send');
+            const btnUse = ov.querySelector('#cn-use');
+            const btnGen = ov.querySelector('#cn-gen');
+
+            const selected = [];  // {n, c, r, free}
+            const has = name => selected.some(s => norm(s.n) === norm(name));
+            const addPersona = p => { if (!has(p.n)) { selected.push({ n: p.n, c: cargoCopy(p), r: p.r == null ? 15 : p.r }); renderChips(); } };
+            const addFree = name => { name = (name || '').trim(); if (name && !has(name)) { selected.push({ n: name, c: '', r: 15, free: true }); renderChips(); } };
+            const removeAt = i => { selected.splice(i, 1); renderChips(); };
+
+            function renderChips() {
+                chipsEl.innerHTML = '';
+                selected.forEach((s, i) => {
+                    const chip = document.createElement('span');
+                    chip.style.cssText = 'display:inline-flex;align-items:center;gap:5px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:999px;padding:3px 8px;font-size:.78rem;';
+                    chip.innerHTML = '<b style="font-weight:600;">' + escAttr(s.n) + '</b>' + (s.c ? '<span style="opacity:.7;">· ' + escAttr(s.c) + '</span>' : '<span style="opacity:.6;font-style:italic;">· sin cargo</span>');
+                    const x = document.createElement('button');
+                    x.type = 'button'; x.textContent = '✕';
+                    x.style.cssText = 'border:none;background:none;cursor:pointer;color:#6366f1;font-size:.8rem;line-height:1;';
+                    x.onclick = () => removeAt(i);
+                    chip.appendChild(x); chipsEl.appendChild(chip);
+                });
+            }
+
+            function renderResults() {
+                const q = norm(search.value);
+                results.innerHTML = '';
+                const items = q ? PERSONAS.filter(p => norm(p.n).includes(q) || norm(p.c).includes(q)).slice(0, 8) : [];
+                items.forEach(p => {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'padding:7px 11px;cursor:pointer;font-size:.84rem;border-bottom:1px solid #f1f5f9;';
+                    row.onmouseenter = () => row.style.background = '#f1f5f9';
+                    row.onmouseleave = () => row.style.background = '#fff';
+                    row.innerHTML = '<b style="font-weight:600;color:#1b2535;">' + escAttr(p.n) + '</b> <span style="color:#64748b;">· ' + escAttr(p.c) + '</span>';
+                    row.onclick = () => { addPersona(p); search.value = ''; renderResults(); search.focus(); };
+                    results.appendChild(row);
+                });
+                const typed = search.value.trim();
+                if (typed) {
+                    const add = document.createElement('div');
+                    add.style.cssText = 'padding:7px 11px;cursor:pointer;font-size:.84rem;color:#7c3aed;background:#faf5ff;';
+                    add.innerHTML = '➕ Agregar “<b>' + escAttr(typed) + '</b>” como nombre';
+                    add.onclick = () => { addFree(typed); search.value = ''; renderResults(); search.focus(); };
+                    results.appendChild(add);
+                }
+                results.style.display = (items.length || typed) ? 'block' : 'none';
+            }
+            search.addEventListener('input', renderResults);
+            search.addEventListener('focus', renderResults);
+            search.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const t = search.value.trim(); if (t) { addFree(t); search.value = ''; renderResults(); } } });
+
+            const onDocClick = e => { const pick = ov.querySelector('#cn-picker'); if (pick && !pick.contains(e.target)) results.style.display = 'none'; };
+            document.addEventListener('click', onDocClick);
+            const closeOv = () => { document.removeEventListener('click', onDocClick); ov.remove(); };
+
+            // Pre-seed: intenta matchear los participantes ya cargados contra la base.
+            const seedText = [(container.querySelector('[name="participants"]') || {}).value, (container.querySelector('[name="participants_me"]') || {}).value].filter(Boolean).join(', ');
+            if (seedText) {
+                seedText.split(/[,;\n]+/).map(t => t.trim()).filter(Boolean).forEach(tok => {
+                    const p = PERSONAS.find(pp => norm(tok).includes(norm(pp.n)) || norm(pp.n).includes(norm(tok)));
+                    if (p) addPersona(p);
+                });
+            }
+
+            // ---- chat ----
+            const history = [];
+            let lastAssistant = '';
+            const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const bubble = (role, text, typing) => {
+                const d = document.createElement('div');
+                const me = role === 'user';
+                d.style.cssText = 'max-width:86%;padding:10px 12px;border-radius:12px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;' +
+                    (me ? 'align-self:flex-end;background:#193363;color:#fff;' : 'align-self:flex-start;background:#fff;border:1px solid #e5e7eb;color:#1b2535;');
+                d.innerHTML = typing ? '<span style="color:#94a3b8;">escribiendo…</span>' : esc(text);
+                msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight;
+                return d;
+            };
+            const asistentesPayload = () => selected.map(s => ({ nombre: s.n, cargo: s.c, rango: s.r }));
+            const send = async (text, showUser) => {
+                text = (text || '').trim(); if (!text) return;
+                if (showUser !== false) bubble('user', text);
+                history.push({ role: 'user', content: text });
+                input.value = ''; btnSend.disabled = true; btnGen.disabled = true;
+                const typ = bubble('assistant', '', true);
+                try {
+                    const r = await fetch('/api/agenda/conectados-chat', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ messages: history, ig_copy: igCopy, asistentes: asistentesPayload(), contexto: ctxActividad() })
+                    });
+                    const d = await r.json().catch(() => ({}));
+                    typ.remove();
+                    if (!r.ok) { bubble('assistant', '⚠️ ' + (d.detail || 'Error del asistente.')); return; }
+                    lastAssistant = (d.reply || '').trim();
+                    history.push({ role: 'assistant', content: lastAssistant });
+                    bubble('assistant', lastAssistant);
+                    btnUse.style.display = 'block';
+                } catch (e) { typ.remove(); bubble('assistant', '⚠️ No se pudo conectar. Reintentá.'); }
+                finally { btnSend.disabled = false; btnGen.disabled = false; }
+            };
+
+            btnGen.onclick = () => {
+                msgsEl.innerHTML = ''; history.length = 0; lastAssistant = ''; btnUse.style.display = 'none';
+                const n = selected.length;
+                send(n ? ('Generá el copy de Conectados con estos ' + n + ' presentes.') : 'Generá el copy de Conectados. Todavía no cargué presentes: dejá el bloque de presencias indicado para completar.', true);
+            };
+            ov.querySelector('#cn-close').onclick = closeOv;
+            ov.addEventListener('click', e => { if (e.target === ov) closeOv(); });
+            btnSend.onclick = () => send(input.value);
+            input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); } });
+            btnUse.onclick = () => { if (lastAssistant) txtLi.value = lastAssistant; closeOv(); };
+
+            renderChips();
+            search.focus();
+        };
+
+        const btnIaLi = container.querySelector('#btn-ia-li');
+        const updateLiBtn = () => {
+            if (!btnIaLi) return;
+            const ok = (txtIg.value || '').trim().length > 0;
+            btnIaLi.disabled = !ok;
+            btnIaLi.style.opacity = ok ? '1' : '.45';
+            btnIaLi.style.cursor = ok ? 'pointer' : 'not-allowed';
+            btnIaLi.title = ok ? 'Asistente de Conectados (toma el copy de Instagram y suma las presencias)' : 'Primero completá el copy de Instagram';
+        };
+        if (btnIaLi) btnIaLi.onclick = () => { if (!btnIaLi.disabled) openConectadosChat(); };
+        if (txtIg) txtIg.addEventListener('input', updateLiBtn);
+        updateLiBtn();
     }
 
     // --- Estado: mostrar el campo "Otro" cuando corresponde (sólo Secretaría) ---
