@@ -74,28 +74,27 @@ function headerBar(ctx,W,H,d,big){
   lsText(ctx,'CAMPAÑA '+d.campania,cx,H*0.158,W*0.004,'center');
 }
 
-function statBox(ctx,x,y,w,h,chip,num,varObj){
-  ctx.fillStyle=C.navy; roundRect(ctx,x,y,w,h,h*0.12); ctx.fill();
-  // chip
-  const pad=h*0.17, cw=w*0.30, ch=h*0.44, cx=x+pad, cy=y+h/2-ch/2;
-  ctx.fillStyle=C.blue; roundRect(ctx,cx,cy,cw,ch,6); ctx.fill();
+function statBox(ctx,x,y,w,h,chip,num){
+  ctx.fillStyle=C.navy; roundRect(ctx,x,y,w,h,h*0.14); ctx.fill();
+  const padL=w*0.05, padR=w*0.055;
+  // chip (vertically centered on the box axis)
+  const cw=w*0.30, ch=h*0.46, cx=x+padL, cy=y+(h-ch)/2;
+  ctx.fillStyle=C.blue; roundRect(ctx,cx,cy,cw,ch,Math.max(5,h*0.06)); ctx.fill();
   ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  const lines=chip; const fs=ch*(lines.length>1?0.32:0.4);
+  const fs=ch*(chip.length>1?0.29:0.4), lh=fs*1.12, y0=y+h/2-((chip.length-1)*lh)/2;
   ctx.font=`700 ${fs}px ${IN}`;
-  lines.forEach((ln,i)=>{ ctx.fillText(ln, cx+cw/2, cy+ch*( (i+1)/(lines.length+1) )); });
-  // number
-  ctx.fillStyle='#fff'; ctx.textAlign='right'; ctx.textBaseline='alphabetic';
-  ctx.font=`800 ${h*0.52}px ${PF}`;
-  ctx.fillText(num, x+w-pad, y+h*0.70);
-  // variation
-  if(varObj){
-    const vx=cx, vy=y+h-pad*0.55;
-    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-    const ar = varObj.dir==='up'?'▲':varObj.dir==='down'?'▼':'=';
-    ctx.font=`700 ${h*0.12}px ${IN}`;
-    ctx.fillStyle = varObj.dir==='up'?'#9fe3b4':varObj.dir==='down'?'#f3b4ab':'#cfe0f2';
-    ctx.fillText(ar+' '+varObj.txt, vx, vy);
-  }
+  chip.forEach((ln,i)=>ctx.fillText(ln,cx+cw/2,y0+i*lh));
+  // number (vertically centered on the same axis)
+  ctx.fillStyle='#fff'; ctx.textAlign='right'; ctx.textBaseline='middle';
+  ctx.font=`800 ${h*0.54}px ${PF}`;
+  ctx.fillText(num, x+w-padR, y+h/2+h*0.015);
+}
+// variación prolija DEBAJO de la caja, monocroma (la flecha indica dirección)
+function varUnder(ctx,bx,bw,topY,v,fs){
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.font=`700 ${fs}px ${IN}`; ctx.fillStyle=C.navyH;
+  const ar = !v?'' : v.dir==='up'?'▲':v.dir==='down'?'▼':'—';
+  ctx.fillText(v?(ar+'  '+v.txt):'s/d', bx+bw/2, topY);
 }
 
 function glutenCols(ctx,x,y,w,h,d){
@@ -185,16 +184,16 @@ function drawA4(ctx,W,H,d){
   ctx.font=`700 ${H*0.015}px ${IN}`; lsText(ctx,d.campania,W*0.915,H*0.11,H*0.0014,'right');
 
   // stat boxes
-  const bx1=W*0.085, bx2=W*0.515, bw=W*0.40, by=H*0.235, bh=H*0.078;
-  statBox(ctx,bx1,by,bw,bh,['PH','(KG/HL)'],cleanDec(d.ph),variation(d.ph,d.phPrev));
-  statBox(ctx,bx2,by,bw,bh,['PROTEÍNA','(BASE 13,5%)'],cleanDec(d.prot)+'%',variation(d.prot,d.protPrev));
-  // var caption
-  ctx.fillStyle=C.muted||'#6a7a8c'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  const bx1=W*0.085, bx2=W*0.515, bw=W*0.40, by=H*0.222, bh=H*0.072;
+  statBox(ctx,bx1,by,bw,bh,['PH','(KG/HL)'],cleanDec(d.ph));
+  statBox(ctx,bx2,by,bw,bh,['PROTEÍNA','(BASE 13,5%)'],cleanDec(d.prot)+'%');
+  varUnder(ctx,bx1,bw,by+bh+H*0.012,variation(d.ph,d.phPrev),H*0.0155);
+  varUnder(ctx,bx2,bw,by+bh+H*0.012,variation(d.prot,d.protPrev),H*0.0155);
+  ctx.fillStyle='#6a7a8c'; ctx.textAlign='center'; ctx.textBaseline='top';
   ctx.font=`500 ${H*0.0105}px ${IN}`;
-  ctx.fillStyle='#6a7a8c';
-  ctx.fillText('Variación respecto a la campaña '+prevCamp(d.campania), W*0.085, by+bh+H*0.02);
+  ctx.fillText('Variación respecto a la campaña '+prevCamp(d.campania), W/2, by+bh+H*0.034);
 
-  divider(ctx,W*0.085,W*0.915,H*0.345);
+  divider(ctx,W*0.085,W*0.915,H*0.358);
 
   // gluten
   ctx.fillStyle=C.navyH; ctx.textAlign='left'; ctx.textBaseline='middle';
@@ -225,11 +224,14 @@ function drawX2(ctx,W,H,d){ // resultados
   xBase(ctx,W,H); headerBar(ctx,W,H,d,false);
   ctx.fillStyle=C.navyH; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
   ctx.font=`600 ${W*0.062}px ${PF}`; lsText(ctx,'RESULTADOS',W/2,H*0.285,W*0.006,'center');
-  const bw=W*0.74, bh=H*0.135, bx=(W-bw)/2;
-  statBox(ctx,bx,H*0.34,bw,bh,['PH','(KG/HL)'],cleanDec(d.ph),variation(d.ph,d.phPrev));
-  statBox(ctx,bx,H*0.50,bw,bh,['PROTEÍNA','(BASE 13,5%)'],cleanDec(d.prot)+'%',variation(d.prot,d.protPrev));
-  ctx.fillStyle='#5f6f81'; ctx.textAlign='center'; ctx.font=`500 ${W*0.024}px ${IN}`;
-  ctx.fillText('Variación respecto a la campaña '+prevCamp(d.campania),W/2,H*0.655);
+  const bw=W*0.74, bh=H*0.115, bx=(W-bw)/2, y1=H*0.30, y2=H*0.465;
+  statBox(ctx,bx,y1,bw,bh,['PH','(KG/HL)'],cleanDec(d.ph));
+  statBox(ctx,bx,y2,bw,bh,['PROTEÍNA','(BASE 13,5%)'],cleanDec(d.prot)+'%');
+  varUnder(ctx,bx,bw,y1+bh+H*0.006,variation(d.ph,d.phPrev),W*0.03);
+  varUnder(ctx,bx,bw,y2+bh+H*0.006,variation(d.prot,d.protPrev),W*0.03);
+  ctx.fillStyle='#5f6f81'; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.font=`500 ${W*0.023}px ${IN}`;
+  ctx.fillText('Variación respecto a la campaña '+prevCamp(d.campania),W/2,y2+bh+H*0.03);
 }
 function drawX3(ctx,W,H,d){ // gluten
   xBase(ctx,W,H); headerBar(ctx,W,H,d,false);
