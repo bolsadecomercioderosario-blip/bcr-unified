@@ -294,6 +294,18 @@ class GenerateCopyRequest(BaseModel):
     base_source: Optional[str] = ""  # 'linkedin' | 'instagram' | 'basic'
 
 
+class CopyChatMessage(BaseModel):
+    role: str          # 'user' | 'assistant'
+    content: str
+
+
+class CopyChatRequest(BaseModel):
+    # Conversación del asistente de copy (chat embebido). El cliente manda el
+    # historial; el server antepone el skill + ejemplos reales y el contexto.
+    messages: List[CopyChatMessage] = []
+    contexto: Optional[str] = ""   # datos de la actividad (título, descripción, lugar, etc.)
+
+
 # Efemérides y Aniversarios (recurrentes anuales — sin año)
 class Efemeride(Base):
     __tablename__ = "efemerides"

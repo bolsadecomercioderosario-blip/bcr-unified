@@ -161,6 +161,60 @@ No agregues nada fuera del JSON. No uses prefijos como "Título:" en el title.""
 
 
 # ---------------------------------------------------------
+# Asistente de copy (chat conversacional embebido) — sólo Comunicación.
+# System prompt = el skill de copies BCR + ejemplos reales de copy_instagram
+# ya cargados (few-shot que mejora solo a medida que se cargan más).
+# ---------------------------------------------------------
+_COPY_CHAT_MODEL = os.environ.get("COPY_CHAT_MODEL", "gpt-4o")
+
+
+@router.post("/copy-chat")
+def copy_chat(request: agenda_models.CopyChatRequest,
+              db: Session = Depends(get_db),
+              _: str = Depends(require_roles(ROLE_COMUNICACION))):
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="OPENAI_API_KEY no está configurada en el servidor.")
+    if not request.messages:
+        raise HTTPException(status_code=400, detail="Faltan mensajes.")
+
+    from agenda.copy_skill import COPY_SKILL
+
+    # Ejemplos reales: últimos copies de IG cargados (no vacíos, no archivados).
+    system = COPY_SKILL
+    try:
+        filas = (db.query(agenda_models.Activity.copy_instagram)
+                 .filter(agenda_models.Activity.copy_instagram.isnot(None),
+                         agenda_models.Activity.copy_instagram != "",
+                         agenda_models.Activity.archived.is_(False))
+                 .order_by(agenda_models.Activity.updated_at.desc())
+                 .limit(6).all())
+        ejemplos = [(f[0] or "").strip() for f in filas if (f[0] or "").strip()]
+        if ejemplos:
+            system += ("\n\n## Ejemplos reales de copies de IG ya publicados (este es el estilo a seguir)\n\n"
+                       + "\n\n———\n\n".join(ejemplos))
+    except Exception as exc:  # noqa: BLE001 — si falla el few-shot, seguimos sin ejemplos
+        print(f"[copy-chat] no se pudieron traer ejemplos: {exc}")
+
+    messages = [{"role": "system", "content": system}]
+    if (request.contexto or "").strip():
+        messages.append({"role": "system",
+                         "content": "Datos de la actividad (contexto):\n" + request.contexto.strip()[:2500]})
+    # Historial del chat (acotado por costo).
+    for m in request.messages[-20:]:
+        role = m.role if m.role in ("user", "assistant") else "user"
+        messages.append({"role": role, "content": (m.content or "")[:4000]})
+
+    try:
+        resp = openai.OpenAI(api_key=api_key).chat.completions.create(
+            model=_COPY_CHAT_MODEL, messages=messages, temperature=0.5,
+        )
+        return {"reply": (resp.choices[0].message.content or "").strip()}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ---------------------------------------------------------
 # Upload de imágenes del newsletter Conectados (Cloudinary + fallback local)
 # ---------------------------------------------------------
 @router.post("/upload")

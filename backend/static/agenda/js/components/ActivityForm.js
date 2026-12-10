@@ -462,9 +462,14 @@ export function renderActivityForm(container, preData = null) {
                         <div class="form-group">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                 <label style="margin: 0;">Copy Instagram</label>
-                                <button type="button" id="btn-copy-ig" class="btn-primary" style="width: auto; padding: 0.35rem 0.6rem; font-size: 0.75rem; background: #64748b; border-radius: 4px; display: flex; align-items: center; gap: 0.4rem;" title="Copiar al portapapeles">
-                                    <i data-lucide="copy" style="width: 14px; height: 14px;"></i> Copiar
-                                </button>
+                                <div style="display: flex; gap: 0.4rem;">
+                                    <button type="button" id="btn-ia-ig" class="btn-primary" style="width: auto; padding: 0.35rem 0.6rem; font-size: 0.75rem; background: #7c3aed; border-radius: 4px; display: flex; align-items: center; gap: 0.4rem;" title="Asistente de copy (chat)">
+                                        <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i> Asistente
+                                    </button>
+                                    <button type="button" id="btn-copy-ig" class="btn-primary" style="width: auto; padding: 0.35rem 0.6rem; font-size: 0.75rem; background: #64748b; border-radius: 4px; display: flex; align-items: center; gap: 0.4rem;" title="Copiar al portapapeles">
+                                        <i data-lucide="copy" style="width: 14px; height: 14px;"></i> Copiar
+                                    </button>
+                                </div>
                             </div>
                             <textarea name="copy_instagram" id="copy-ig" rows="4" style="font-size: 0.85rem; border-radius: 6px;">${escAttr(act.copy_instagram)}</textarea>
                         </div>
@@ -612,6 +617,96 @@ export function renderActivityForm(container, preData = null) {
 
         copyToClipboard('btn-copy-ig', txtIg);
         copyToClipboard('btn-copy-li', txtLi);
+
+        // --- Asistente de copy (chat conversacional sobre el copy de IG) ---
+        const ctxActividad = () => {
+            const g = n => { const el = container.querySelector(`[name="${n}"]`); return el ? (el.value || '').trim() : ''; };
+            const parts = [];
+            if (g('title')) parts.push('Título: ' + g('title'));
+            if (g('date')) parts.push('Fecha: ' + g('date') + (g('time') ? ' ' + g('time') : ''));
+            if (g('location')) parts.push('Lugar: ' + g('location'));
+            if (g('description')) parts.push('Descripción: ' + g('description'));
+            if (g('observations')) parts.push('Observaciones: ' + g('observations'));
+            if (g('participants')) parts.push('Participan (por el área): ' + g('participants'));
+            if (g('participants_me')) parts.push('Participan (por Mesa Ejecutiva): ' + g('participants_me'));
+            return parts.join('\n');
+        };
+
+        const openCopyChat = () => {
+            if (document.getElementById('copychat-ov')) return;
+            const ov = document.createElement('div');
+            ov.id = 'copychat-ov';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:14px;';
+            ov.innerHTML = `
+              <div style="background:#fff;border-radius:14px;width:100%;max-width:560px;height:min(84vh,720px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #e5e7eb;">
+                  <div style="font-weight:700;color:#193363;display:flex;align-items:center;gap:.4rem;"><i data-lucide="sparkles" style="width:18px;height:18px;"></i> Asistente de copy · Instagram</div>
+                  <button type="button" id="cc-close" style="border:none;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:15px;">✕</button>
+                </div>
+                <div id="cc-msgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:#f8fafc;"></div>
+                <div style="padding:10px 12px;border-top:1px solid #e5e7eb;display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;gap:8px;">
+                    <textarea id="cc-input" rows="1" placeholder="Pedile un cambio… (ej: más corto, sacá el nombre)" style="flex:1;resize:none;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 11px;font-family:inherit;font-size:.9rem;max-height:120px;"></textarea>
+                    <button type="button" id="cc-send" class="btn-primary" style="width:auto;padding:0 16px;border-radius:10px;">Enviar</button>
+                  </div>
+                  <button type="button" id="cc-use" class="btn-primary" style="width:100%;background:#16a34a;border-radius:10px;display:none;">Usar este copy</button>
+                </div>
+              </div>`;
+            document.body.appendChild(ov);
+            if (window.lucide) window.lucide.createIcons();
+
+            const msgsEl = ov.querySelector('#cc-msgs');
+            const input = ov.querySelector('#cc-input');
+            const btnSend = ov.querySelector('#cc-send');
+            const btnUse = ov.querySelector('#cc-use');
+            const history = [];
+            let lastAssistant = '';
+            const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const bubble = (role, text, typing) => {
+                const d = document.createElement('div');
+                const me = role === 'user';
+                d.style.cssText = 'max-width:86%;padding:10px 12px;border-radius:12px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;' +
+                    (me ? 'align-self:flex-end;background:#193363;color:#fff;' : 'align-self:flex-start;background:#fff;border:1px solid #e5e7eb;color:#1b2535;');
+                d.innerHTML = typing ? '<span style="color:#94a3b8;">escribiendo…</span>' : esc(text);
+                msgsEl.appendChild(d); msgsEl.scrollTop = msgsEl.scrollHeight;
+                return d;
+            };
+            const send = async (text, showUser) => {
+                text = (text || '').trim(); if (!text) return;
+                if (showUser !== false) bubble('user', text);
+                history.push({ role: 'user', content: text });
+                input.value = ''; btnSend.disabled = true;
+                const typ = bubble('assistant', '', true);
+                try {
+                    const r = await fetch('/api/agenda/copy-chat', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ messages: history, contexto: ctxActividad() })
+                    });
+                    const d = await r.json().catch(() => ({}));
+                    typ.remove();
+                    if (!r.ok) { bubble('assistant', '⚠️ ' + (d.detail || 'Error del asistente.')); return; }
+                    lastAssistant = (d.reply || '').trim();
+                    history.push({ role: 'assistant', content: lastAssistant });
+                    bubble('assistant', lastAssistant);
+                    btnUse.style.display = 'block';
+                } catch (e) { typ.remove(); bubble('assistant', '⚠️ No se pudo conectar. Reintentá.'); }
+                finally { btnSend.disabled = false; }
+            };
+            ov.querySelector('#cc-close').onclick = () => ov.remove();
+            ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+            btnSend.onclick = () => send(input.value);
+            input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); } });
+            btnUse.onclick = () => { if (lastAssistant) txtIg.value = lastAssistant; ov.remove(); };
+
+            // Primer turno automático: parte del copy actual si lo hay, o genera uno nuevo.
+            const actual = (txtIg.value || '').trim();
+            send(actual
+                ? 'Tengo este copy de Instagram, mejoralo / iteralo según el estilo:\n\n' + actual
+                : 'Generá un copy de Instagram para esta actividad.', true);
+        };
+
+        const btnIa = container.querySelector('#btn-ia-ig');
+        if (btnIa) btnIa.onclick = openCopyChat;
     }
 
     // --- Estado: mostrar el campo "Otro" cuando corresponde (sólo Secretaría) ---
