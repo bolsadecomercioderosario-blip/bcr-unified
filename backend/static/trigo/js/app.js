@@ -86,7 +86,7 @@ function topLine(ctx,W,H,n){   // encabezado de 1 línea (placas interiores)
   ctx.font=`500 ${W*0.026}px ${PF}`;
   ctx.fillText('Relevamiento Trigo Argentino · Campaña '+CAMP, m+W*0.075, H*0.056);
   ctx.textAlign='right'; ctx.fillStyle=C.blue; ctx.font=`700 ${W*0.028}px ${IN}`;
-  ctx.fillText(n+'/5', W-m, H*0.056);
+  ctx.fillText(n+'/4', W-m, H*0.056);
   ctx.strokeStyle='#d7dde4'; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(m,H*0.082); ctx.lineTo(W-m,H*0.082); ctx.stroke();
 }
@@ -222,14 +222,8 @@ function drawX4(ctx,W,H,d){   // 4 · Tonelaje + zona
   imgContain(ctx,assets.map,W*0.52,H*0.24,W*0.42,H*0.46,'top');
 }
 
-function drawX5(ctx,W,H){     // 5 · Cierre (solo logos sobre trigo)
-  ctx.fillStyle=C.xbg; ctx.fillRect(0,0,W,H);
-  wheatFull(ctx,W,H);
-  footerLogos(ctx,W,H*0.44,0.70);
-}
-
-const RENDER={ a4:drawA4, x1:drawX1, x2:drawX2, x3:drawX3, x4:drawX4, x5:drawX5 };
-const SIZE  ={ a4:A4, x1:XP, x2:XP, x3:XP, x4:XP, x5:XP };
+const RENDER={ a4:drawA4, x1:drawX1, x2:drawX2, x3:drawX3, x4:drawX4 };
+const SIZE  ={ a4:A4, x1:XP, x2:XP, x3:XP, x4:XP };
 
 /* ======================= app ======================= */
 let current='a4';
@@ -263,10 +257,10 @@ function exportPDF(){
   pdf.save('Relevamiento-Trigo-'+CAMP.replace('/','-')+'.pdf'); toast('PDF A4 descargado');
 }
 function exportAll(){
-  const d=readData(), ks=['x1','x2','x3','x4','x5'];
+  const d=readData(), ks=['x1','x2','x3','x4'];
   ks.forEach((k,i)=>setTimeout(()=>{ const t=document.createElement('canvas'); renderTo(t,k,d);
     download(t,'trigo-'+(i+1)+'-'+k+'.png'); }, i*450));
-  toast('Descargando las 5 placas de X…');
+  toast('Descargando las 4 placas de X…');
 }
 
 function bind(){
