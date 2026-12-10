@@ -7,44 +7,37 @@
 <meta name="theme-color" content="#002e63">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=__VERSION__">
 </head>
 <body>
 <header class="top">
   <div class="top-title">Relevamiento Trigo <span>· Generador de placas</span></div>
-  <div class="top-ver">Campaña <b id="top-camp">2025/26</b></div>
+  <div class="top-ver">Campaña <b>2026/27</b></div>
 </header>
 
 <main class="wrap">
-  <!-- Formulario -->
+  <!-- Formulario: SOLO cifras -->
   <section class="panel" id="panel">
-    <h2 class="panel-h">Datos del informe</h2>
-
-    <div class="grp">
-      <label class="lbl">Encabezado</label>
-      <div class="row2">
-        <div><span class="mini-lbl">Campaña</span><input id="f-campania" type="text" value="2025/26"></div>
-        <div><span class="mini-lbl">Tipo de informe</span><input id="f-informe" type="text" value="INFORME PRELIMINAR"></div>
-      </div>
-    </div>
+    <h2 class="panel-h">Cifras del informe</h2>
+    <p class="example-note">Valores de <b>ejemplo</b> para revisar el diseño — reemplazalos con los datos reales del preliminar.</p>
 
     <div class="grp">
       <label class="lbl">PH <span class="unit">(kg/hl)</span></label>
       <div class="row2">
-        <div><span class="mini-lbl">Esta campaña</span><input id="f-ph" type="text" inputmode="decimal" value="79,4"></div>
-        <div><span class="mini-lbl">Campaña anterior</span><input id="f-ph-prev" type="text" inputmode="decimal" value="77,6"></div>
+        <div><span class="mini-lbl">Esta campaña (2026/27)</span><input id="f-ph" type="text" inputmode="decimal" value="78,9"></div>
+        <div><span class="mini-lbl">Variación vs 2025/26</span><input id="f-ph-var" type="text" value="−0,6%"></div>
       </div>
-      <p class="var-hint" id="h-ph">—</p>
+      <div class="row1"><span class="mini-lbl">Valor 2025/26 (comparación)</span><input id="f-ph-prev" type="text" inputmode="decimal" value="79,4"></div>
     </div>
 
     <div class="grp">
       <label class="lbl">Proteína <span class="unit">(base 13,5%)</span></label>
       <div class="row2">
-        <div><span class="mini-lbl">Esta campaña</span><input id="f-prot" type="text" inputmode="decimal" value="9,6"></div>
-        <div><span class="mini-lbl">Campaña anterior</span><input id="f-prot-prev" type="text" inputmode="decimal" value="10,2"></div>
+        <div><span class="mini-lbl">Esta campaña (2026/27)</span><input id="f-prot" type="text" inputmode="decimal" value="10,1"></div>
+        <div><span class="mini-lbl">Variación vs 2025/26</span><input id="f-prot-var" type="text" value="+5,2%"></div>
       </div>
-      <p class="var-hint" id="h-prot">—</p>
+      <div class="row1"><span class="mini-lbl">Valor 2025/26 (comparación)</span><input id="f-prot-prev" type="text" inputmode="decimal" value="9,6%"></div>
     </div>
 
     <div class="grp">
@@ -58,13 +51,12 @@
     <div class="grp">
       <label class="lbl">Tonelaje</label>
       <div class="row2">
-        <div><span class="mini-lbl">Toneladas analizadas</span><input id="f-ton" type="text" inputmode="numeric" value="244100"></div>
-        <div><span class="mini-lbl">% analizado</span><input id="f-pct" type="text" inputmode="decimal" value="76,7"></div>
+        <div><span class="mini-lbl">Toneladas analizadas</span><input id="f-ton" type="text" inputmode="numeric" value="231000"></div>
+        <div><span class="mini-lbl">% del total</span><input id="f-pct" type="text" inputmode="decimal" value="74,2"></div>
       </div>
-      <p class="var-hint" id="h-ton">—</p>
     </div>
 
-    <p class="note">La zona muestreada (mapa) se mantiene fija. El diseño replica la placa oficial con los cambios del informe 25/26.</p>
+    <p class="note">La variación la cargás vos tal cual querés que aparezca (con signo). El mapa de "Zona muestreada" y los textos son fijos; solo se editan las cifras.</p>
   </section>
 
   <!-- Vista previa + descargas -->
@@ -72,21 +64,22 @@
     <div class="stage-head">
       <div class="tabs" id="tabs">
         <button data-k="a4" class="on">Placa A4</button>
-        <button data-k="x1">X · Portada</button>
-        <button data-k="x2">X · Resultados</button>
-        <button data-k="x3">X · Gluten</button>
-        <button data-k="x4">X · Tonelaje</button>
+        <button data-k="x1">1 · Portada</button>
+        <button data-k="x2">2 · Resultados</button>
+        <button data-k="x3">3 · Gluten</button>
+        <button data-k="x4">4 · Tonelaje</button>
+        <button data-k="x5">5 · Cierre</button>
       </div>
       <div class="dl-row">
         <button id="dl-pdf" class="btn primary">Descargar PDF (A4)</button>
         <button id="dl-png" class="btn">Descargar imagen actual</button>
-        <button id="dl-all" class="btn">Descargar las 4 de X</button>
+        <button id="dl-all" class="btn">Descargar las 5 de X</button>
       </div>
     </div>
     <div class="canvas-box" id="cbox">
       <canvas id="cv"></canvas>
     </div>
-    <p class="stage-hint">Editá los datos a la izquierda y la placa se actualiza al instante.</p>
+    <p class="stage-hint">Editá las cifras a la izquierda y la placa se actualiza al instante.</p>
   </section>
 </main>
 
