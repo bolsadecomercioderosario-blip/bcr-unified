@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructivos T&amp;E Express</title>
+<meta name="description" content="Microvideos y guías paso a paso para rendiciones de gastos, anticipos, tarjeta corporativa y fondo fijo en T&amp;E Express.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#inicio">Instructivos T&amp;E Express</a>
+    <span class="count" id="count"></span>
+  </header>
+
+  <main id="vista-inicio">
+    <section class="hero">
+      <h1>¿Qué necesitás hacer en T&amp;E Express?</h1>
+      <p>Elegí la tarea. Cada una tiene un microvideo corto y una guía paso a paso para tener a mano mientras lo hacés.</p>
+    </section>
+    <div class="filters" id="filtros" role="group" aria-label="Filtrar tareas"></div>
+    <div id="lista"></div>
+  </main>
+
+  <main id="vista-tarea" hidden></main>
+
+  <noscript><p>Este sitio necesita JavaScript para mostrar las tareas.</p></noscript>
+</div>
+<script src="js/data/tareas.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

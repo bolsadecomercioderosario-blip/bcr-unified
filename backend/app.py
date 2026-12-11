@@ -260,7 +260,7 @@ def _make_html_handlers(module: str):
     return redirect, index
 
 
-for _mod in ("lluvias", "social", "agenda", "semana-datos", "abuela", "claves", "canciones", "layout", "disponibilidad", "trigo"):
+for _mod in ("lluvias", "social", "agenda", "semana-datos", "abuela", "claves", "canciones", "layout", "disponibilidad", "trigo", "instructivotye"):
     _redir, _idx = _make_html_handlers(_mod)
     app.get(f"/{_mod}")(_redir)
     app.get(f"/{_mod}/")(_idx)
@@ -484,6 +484,9 @@ app.mount("/layout", NoCacheStaticFiles(directory=os.path.join(STATIC_DIR, "layo
 app.mount("/disponibilidad", NoCacheStaticFiles(directory=os.path.join(STATIC_DIR, "disponibilidad"), html=False), name="disponibilidad_ui")
 # Generador de placas del Relevamiento de Trigo (A4 PDF + 4 placas de X), client-side.
 app.mount("/trigo", NoCacheStaticFiles(directory=os.path.join(STATIC_DIR, "trigo"), html=False), name="trigo_ui")
+# Instructivos T&E Express: micrositio estático con guías/microvideos de rendiciones
+# de gastos. Datos en js/data/tareas.js; videos externos (Cloudinary/Drive), PDFs locales.
+app.mount("/instructivotye", NoCacheStaticFiles(directory=os.path.join(STATIC_DIR, "instructivotye"), html=False), name="instructivotye_ui")
 
 # Prototipo de la nueva web institucional (HTML estáticos autocontenidos). El hub
 # lo abre en /portal/bcr_home_mvp_34.html; las páginas se enlazan entre sí por

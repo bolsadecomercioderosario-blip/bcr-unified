@@ -1,0 +1,21 @@
+INSTRUCTIVOS T&E EXPRESS — micrositio estático
+
+Subir el contenido de esta carpeta tal cual a la subruta (por ejemplo /instructivotye/).
+No hay build ni backend: index.html funciona abriéndolo directo.
+Todas las rutas son relativas y el dominio no figura en ningún archivo.
+
+ACTUALIZAR CONTENIDOS: editar solo js/data/tareas.js
+  - videoUrl: URL completa (https://...). Cloudinary: link directo al .mp4.
+              Google Drive: https://drive.google.com/file/d/ID/preview
+              (el archivo de Drive tiene que estar compartido para quien lo vaya a ver).
+  - pdfUrl:   copiar el PDF a pdf/ y poner la ruta relativa, ej. "pdf/mi-guia.pdf".
+  - Una tarea sin video, sin PDF y sin pasos aparece como "En preparación".
+  - Link directo a una tarea: index.html#id-de-la-tarea
+
+ESTRUCTURA
+  index.html
+  css/style.css
+  js/app.js            (lógica, no hace falta tocarla)
+  js/data/tareas.js    (datos)
+  img/                 (capturas ilustrativas de los pasos)
+  pdf/                 (guías en PDF)
