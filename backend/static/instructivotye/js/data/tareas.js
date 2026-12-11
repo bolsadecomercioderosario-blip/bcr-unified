@@ -28,7 +28,7 @@ window.TAREAS = [
     titulo: "Rendir los gastos de la tarjeta corporativa",
     categoria: "tarjeta",
     descripcion: "Para quien tiene tarjeta corporativa. Tené a mano los comprobantes de cada consumo del mes.",
-    videoUrl: "",
+    videoUrl: "https://drive.google.com/file/d/1R6YQWUXtH_8vKkqttdhY9YJqERQWaLxB/view?usp=sharing",
     pdfUrl: "pdf/tarjeta-rendir.pdf",
     pasos: [
       { titulo: "Abrí la rendición del mes", texto: "En el inicio, buscá el cuadro Rendiciones borrador y hacé clic en la del mes que vas a rendir. Ahí están los consumos de tu tarjeta de ese mes.", img: "img/tarjeta-rendir/paso-1.jpg" },
