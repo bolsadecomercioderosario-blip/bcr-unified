@@ -33,6 +33,8 @@ function roundRect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2);
   ctx.beginPath(); ctx.moveTo(x+r,y);
   ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function imgByH(ctx,img,x,yTop,targetH){ if(!img) return 0;   // dibuja a altura fija, anclado a la izquierda
+  const w=targetH*(img.width/img.height); ctx.drawImage(img,x,yTop,w,targetH); return w; }
 function imgContain(ctx,img,x,y,w,h,ay){ if(!img) return;
   const ir=img.width/img.height, br=w/h; let dw,dh;
   if(ir>br){ dw=w; dh=w/ir; } else { dh=h; dw=h*ir; }
@@ -59,7 +61,7 @@ function dataCard(ctx,x,y,w,h,o){
   lsText(ctx,lbl,cx,y+h*0.17,ls,'center');
   // cifra protagonista (se achica si no entra en el ancho de la tarjeta)
   ctx.fillStyle='#fff'; ctx.textBaseline='middle';
-  let nf=h*0.42; ctx.font=`700 ${nf}px ${PF}`;
+  let nf=o.numPx||h*0.42; ctx.font=`700 ${nf}px ${PF}`;
   const maxW=w*0.84, tw=ctx.measureText(o.value).width;
   if(tw>maxW){ nf*=maxW/tw; ctx.font=`700 ${nf}px ${PF}`; }
   ctx.fillText(o.value, cx, y+h*(hasV?0.47:0.58));
@@ -138,8 +140,8 @@ function tonelajeContent(ctx,cx,topY,colW,d){
 /* ======================= A4 ======================= */
 function drawA4(ctx,W,H,d){
   ctx.fillStyle=C.bg; ctx.fillRect(0,0,W,H);
-  // encabezado compacto
-  imgContain(ctx,assets.icon, W*0.085, H*0.045, W*0.092, H*0.05,'center');
+  // encabezado compacto — ícono a la misma altura que el bloque del título
+  imgByH(ctx,assets.icon, W*0.085, H*0.045, H*0.06);
   ctx.strokeStyle=C.navy; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.moveTo(W*0.20,H*0.05); ctx.lineTo(W*0.20,H*0.10); ctx.stroke();
   ctx.fillStyle=C.navyH; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
@@ -162,13 +164,13 @@ function drawA4(ctx,W,H,d){
   ctx.font=`500 ${H*0.0108}px ${IN}`;
   ctx.fillText('Variación respecto a la campaña '+CAMP_PREV, W/2, r1y+r1h+H*0.012);
 
-  // GLUTEN — ahora dentro de las tarjetas (sin título); leyenda de método debajo
-  const g1y=H*0.45, g1h=H*0.105;
-  dataCard(ctx,mL,g1y,colW,g1h,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%'});
-  dataCard(ctx,x2,g1y,colW,g1h,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%'});
+  // GLUTEN — dentro de las tarjetas (sin título), cifra del mismo tamaño que PH/proteína
+  const g1y=H*0.415, g1h=H*0.13, glNumPx=r1h*0.42;   // glNumPx = misma cifra que PH/proteína
+  dataCard(ctx,mL,g1y,colW,g1h,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%',numPx:glNumPx});
+  dataCard(ctx,x2,g1y,colW,g1h,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%',numPx:glNumPx});
   ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='top';
   ctx.font=`500 ${H*0.0108}px ${IN}`;
-  ctx.fillText('EXPRESADOS POR MÉTODO DE ENSAYO UTILIZADO.', W/2, g1y+g1h+H*0.013);
+  ctx.fillText('Expresados por método de ensayo utilizado.', W/2, g1y+g1h+H*0.015);
 
   // TONELAJE + ZONA — dos títulos mismo tamaño y línea base
   const ty=H*0.615, tsz=H*0.021;
@@ -185,14 +187,19 @@ function drawX1(ctx,W,H,d){   // 1 · Portada
   ctx.fillStyle=C.xbg; ctx.fillRect(0,0,W,H);
   wheatFull(ctx,W,H);
   footerLogos(ctx,W,H*0.09,0.66);
-  imgContain(ctx,assets.icon, W*0.095, H*0.30, W*0.10, H*0.05,'center');
+  // lockup: ícono | divisor | título — ícono a la misma altura que el bloque del título
+  const icoH=H*0.12, icoY=H*0.29, icoW=imgByH(ctx,assets.icon, W*0.085, icoY, icoH);
+  const divX=W*0.085+icoW+W*0.022;
+  ctx.strokeStyle=C.navy; ctx.lineWidth=3.5;
+  ctx.beginPath(); ctx.moveTo(divX,icoY+H*0.004); ctx.lineTo(divX,icoY+icoH-H*0.004); ctx.stroke();
+  const tx=divX+W*0.03;
   ctx.fillStyle=C.navyH; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-  ctx.font=`500 ${W*0.066}px ${PF}`; lsText(ctx,'RELEVAMIENTO',W*0.205,H*0.34,W*0.003,'left');
-  ctx.font=`700 ${W*0.07}px ${PF}`; lsText(ctx,'TRIGO ARGENTINO',W*0.205,H*0.413,W*0.0015,'left');
-  ctx.fillStyle=C.blue; ctx.font=`700 ${W*0.027}px ${IN}`;
-  lsText(ctx,'INFORME PRELIMINAR',W*0.207,H*0.452,W*0.004,'left');
-  ctx.fillStyle=C.navy; ctx.font=`700 ${W*0.03}px ${IN}`;
-  lsText(ctx,'Campaña '+CAMP,W*0.207,H*0.49,W*0.002,'left');
+  ctx.font=`500 ${W*0.062}px ${PF}`; lsText(ctx,'RELEVAMIENTO',tx,H*0.34,W*0.0025,'left');
+  ctx.font=`700 ${W*0.066}px ${PF}`; lsText(ctx,'TRIGO ARGENTINO',tx,H*0.413,W*0.0012,'left');
+  ctx.fillStyle=C.blue; ctx.font=`700 ${W*0.026}px ${IN}`;
+  lsText(ctx,'INFORME PRELIMINAR',tx+W*0.002,H*0.452,W*0.004,'left');
+  ctx.fillStyle=C.navy; ctx.font=`700 ${W*0.029}px ${IN}`;
+  lsText(ctx,'Campaña '+CAMP,tx+W*0.002,H*0.49,W*0.002,'left');
 }
 
 function drawX2(ctx,W,H,d){   // 2 · PH y proteína
@@ -205,14 +212,14 @@ function drawX2(ctx,W,H,d){   // 2 · PH y proteína
     variation:d.protVar, prevText:'vs. '+dec(d.protPrev)+' en '+CAMP_PREV});
 }
 
-function drawX3(ctx,W,H,d){   // 3 · Gluten (dentro de las tarjetas; leyenda de método debajo)
-  ctx.fillStyle=C.xbg; ctx.fillRect(0,0,W,H); wheatStrip(ctx,W,H,0.17); topLine(ctx,W,H,3);
-  const gap=W*0.04, bw=(W*0.80-gap)/2, bx=W*0.10, h=H*0.33, y=H*0.235;
-  dataCard(ctx,bx,y,bw,h,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%'});
-  dataCard(ctx,bx+bw+gap,y,bw,h,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%'});
+function drawX3(ctx,W,H,d){   // 3 · Gluten (dos tarjetas ancho completo, mismo tamaño que la placa 2)
+  ctx.fillStyle=C.xbg; ctx.fillRect(0,0,W,H); wheatStrip(ctx,W,H,0.15); topLine(ctx,W,H,3);
+  const bx=W*0.10, bw=W*0.80, h=H*0.275;
+  dataCard(ctx,bx,H*0.205,bw,h,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%'});
+  dataCard(ctx,bx,H*0.50,bw,h,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%'});
   ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='top';
   ctx.font=`500 ${W*0.025}px ${IN}`;
-  ctx.fillText('EXPRESADOS POR MÉTODO DE ENSAYO UTILIZADO.',W/2,y+h+H*0.035);
+  ctx.fillText('Expresados por método de ensayo utilizado.',W/2,H*0.50+h+H*0.022);
 }
 
 function drawX4(ctx,W,H,d){   // 4 · Tonelaje + zona
