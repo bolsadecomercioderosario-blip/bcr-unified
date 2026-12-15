@@ -69,7 +69,7 @@ function dataCard(ctx,x,y,w,h,o){
     // variación en UNA línea (tipografía chica): flecha ocre + "−0,6% respecto a 2025/26"
     const ar = varDir(o.variation)==='down'?'▼  ':'▲  ';
     const vtxt = String(o.variation).trim(), rest = '  respecto a '+CAMP_PREV;
-    ctx.textBaseline='alphabetic'; ctx.font=`500 ${h*0.066}px ${IN}`;
+    ctx.textBaseline='alphabetic'; ctx.font=`500 ${h*0.092}px ${IN}`;
     const aw=ctx.measureText(ar).width, vw=ctx.measureText(vtxt).width, rw=ctx.measureText(rest).width;
     let sx=cx-(aw+vw+rw)/2, by=y+h*0.85; ctx.textAlign='left';
     ctx.fillStyle=C.ocre; ctx.fillText(ar,sx,by);
@@ -155,7 +155,7 @@ function drawA4(ctx,W,H,d){
 
   // INFORME PRELIMINAR — 4 tarjetas del MISMO tamaño; cifra grande igual en las 4
   sectionTitle(ctx,'INFORME PRELIMINAR',mL,H*0.165,H*0.021,'left');
-  const cardH=H*0.16, numPx=H*0.07, r1y=H*0.188, g1y=H*0.40;
+  const cardH=H*0.16, numPx=H*0.07, r1y=H*0.188, g1y=H*0.38;
   dataCard(ctx,mL,r1y,colW,cardH,{label:'PH (kg/hl)',value:dec(d.ph),variation:d.phVar,numPx});
   dataCard(ctx,x2,r1y,colW,cardH,{label:'Proteína (base 13,5%)',value:dec(d.prot)+'%',variation:d.protVar,numPx});
   dataCard(ctx,mL,g1y,colW,cardH,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%',numPx});
