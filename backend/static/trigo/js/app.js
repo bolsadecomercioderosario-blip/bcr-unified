@@ -64,18 +64,18 @@ function dataCard(ctx,x,y,w,h,o){
   let nf=o.numPx||h*0.42; ctx.font=`700 ${nf}px ${PF}`;
   const maxW=w*0.84, tw=ctx.measureText(o.value).width;
   if(tw>maxW){ nf*=maxW/tw; ctx.font=`700 ${nf}px ${PF}`; }
-  ctx.fillText(o.value, cx, y+h*(hasV?0.47:0.58));
+  ctx.fillText(o.value, cx, y+h*(hasV?0.50:0.57));
   if(hasV){
-    // variación: flecha ocre (acento) + texto blanco
-    const ar = varDir(o.variation)==='down'?'▼':'▲';
-    ctx.textBaseline='alphabetic'; ctx.font=`700 ${h*0.11}px ${IN}`;
-    const aw=ctx.measureText(ar+' ').width, tw=ctx.measureText(o.variation).width;
-    let sx=cx-(aw+tw)/2; ctx.textAlign='left';
-    ctx.fillStyle=C.ocre; ctx.fillText(ar+' ',sx,y+h*0.77);
-    ctx.fillStyle='#fff'; ctx.fillText(o.variation,sx+aw,y+h*0.77);
+    // variación en UNA línea (tipografía chica): flecha ocre + "−0,6% respecto a 2025/26"
+    const ar = varDir(o.variation)==='down'?'▼  ':'▲  ';
+    const vtxt = String(o.variation).trim(), rest = '  respecto a '+CAMP_PREV;
+    ctx.textBaseline='alphabetic'; ctx.font=`500 ${h*0.066}px ${IN}`;
+    const aw=ctx.measureText(ar).width, vw=ctx.measureText(vtxt).width, rw=ctx.measureText(rest).width;
+    let sx=cx-(aw+vw+rw)/2, by=y+h*0.85; ctx.textAlign='left';
+    ctx.fillStyle=C.ocre; ctx.fillText(ar,sx,by);
+    ctx.fillStyle='#fff'; ctx.fillText(vtxt,sx+aw,by);
+    ctx.fillStyle=C.lbl; ctx.fillText(rest,sx+aw+vw,by);
     ctx.textAlign='center';
-    if(o.prevText){ ctx.fillStyle=C.lbl; ctx.font=`500 ${h*0.066}px ${IN}`;
-      ctx.fillText(o.prevText,cx,y+h*0.91); }
   }
 }
 
@@ -153,24 +153,16 @@ function drawA4(ctx,W,H,d){
 
   const mL=W*0.085, mR=W*0.915, colW=W*0.40, x2=W*0.515;
 
-  // INFORME PRELIMINAR — PH + proteína (componente único con variación)
+  // INFORME PRELIMINAR — 4 tarjetas del MISMO tamaño; cifra grande igual en las 4
   sectionTitle(ctx,'INFORME PRELIMINAR',mL,H*0.165,H*0.021,'left');
-  const r1y=H*0.185, r1h=H*0.185;
-  dataCard(ctx,mL,r1y,colW,r1h,{label:'PH (kg/hl)',value:dec(d.ph),
-    variation:d.phVar, prevText:'vs. '+dec(d.phPrev)+' en '+CAMP_PREV});
-  dataCard(ctx,x2,r1y,colW,r1h,{label:'Proteína (base 13,5%)',value:dec(d.prot)+'%',
-    variation:d.protVar, prevText:'vs. '+dec(d.protPrev)+' en '+CAMP_PREV});
+  const cardH=H*0.16, numPx=H*0.07, r1y=H*0.188, g1y=H*0.40;
+  dataCard(ctx,mL,r1y,colW,cardH,{label:'PH (kg/hl)',value:dec(d.ph),variation:d.phVar,numPx});
+  dataCard(ctx,x2,r1y,colW,cardH,{label:'Proteína (base 13,5%)',value:dec(d.prot)+'%',variation:d.protVar,numPx});
+  dataCard(ctx,mL,g1y,colW,cardH,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%',numPx});
+  dataCard(ctx,x2,g1y,colW,cardH,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%',numPx});
   ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='top';
   ctx.font=`500 ${H*0.0108}px ${IN}`;
-  ctx.fillText('Variación respecto a la campaña '+CAMP_PREV, W/2, r1y+r1h+H*0.012);
-
-  // GLUTEN — dentro de las tarjetas (sin título), cifra del mismo tamaño que PH/proteína
-  const g1y=H*0.415, g1h=H*0.13, glNumPx=r1h*0.42;   // glNumPx = misma cifra que PH/proteína
-  dataCard(ctx,mL,g1y,colW,g1h,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%',numPx:glNumPx});
-  dataCard(ctx,x2,g1y,colW,g1h,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%',numPx:glNumPx});
-  ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='top';
-  ctx.font=`500 ${H*0.0108}px ${IN}`;
-  ctx.fillText('Expresados por método de ensayo utilizado.', W/2, g1y+g1h+H*0.015);
+  ctx.fillText('Expresados por método de ensayo utilizado.', W/2, g1y+cardH+H*0.015);
 
   // TONELAJE + ZONA — dos títulos mismo tamaño y línea base
   const ty=H*0.615, tsz=H*0.021;
@@ -206,10 +198,8 @@ function drawX2(ctx,W,H,d){   // 2 · PH y proteína
   ctx.fillStyle=C.xbg; ctx.fillRect(0,0,W,H); wheatStrip(ctx,W,H,0.17); topLine(ctx,W,H,2);
   sectionTitle(ctx,'INFORME PRELIMINAR',W/2,H*0.165,W*0.05,'center');
   const bx=W*0.10, bw=W*0.80, h=H*0.275;
-  dataCard(ctx,bx,H*0.205,bw,h,{label:'PH (kg/hl)',value:dec(d.ph),
-    variation:d.phVar, prevText:'vs. '+dec(d.phPrev)+' en '+CAMP_PREV});
-  dataCard(ctx,bx,H*0.50,bw,h,{label:'Proteína (base 13,5%)',value:dec(d.prot)+'%',
-    variation:d.protVar, prevText:'vs. '+dec(d.protPrev)+' en '+CAMP_PREV});
+  dataCard(ctx,bx,H*0.205,bw,h,{label:'PH (kg/hl)',value:dec(d.ph),variation:d.phVar});
+  dataCard(ctx,bx,H*0.50,bw,h,{label:'Proteína (base 13,5%)',value:dec(d.prot)+'%',variation:d.protVar});
 }
 
 function drawX3(ctx,W,H,d){   // 3 · Gluten (dos tarjetas ancho completo, mismo tamaño que la placa 2)
