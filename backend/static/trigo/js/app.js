@@ -50,10 +50,13 @@ function lsText(ctx,txt,x,y,ls,align){ const chars=[...String(txt)];
 function dataCard(ctx,x,y,w,h,o){
   ctx.fillStyle=C.navy; roundRect(ctx,x,y,w,h,h*0.08); ctx.fill();
   const cx=x+w/2, hasV=!!(o.variation && String(o.variation).trim());
-  // etiqueta chica arriba
+  // etiqueta chica arriba (se achica si no entra en el ancho de la tarjeta)
   ctx.fillStyle=C.lbl; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-  ctx.font=`700 ${h*0.082}px ${IN}`;
-  lsText(ctx,o.label.toUpperCase(),cx,y+h*0.17,h*0.008,'center');
+  const lbl=o.label.toUpperCase(); let lf=h*0.082, ls=lf*0.098;
+  ctx.font=`700 ${lf}px ${IN}`;
+  const lw=ctx.measureText(lbl).width+ls*(lbl.length-1), lmax=w*0.90;
+  if(lw>lmax){ lf*=lmax/lw; ls=lf*0.098; ctx.font=`700 ${lf}px ${IN}`; }
+  lsText(ctx,lbl,cx,y+h*0.17,ls,'center');
   // cifra protagonista (se achica si no entra en el ancho de la tarjeta)
   ctx.fillStyle='#fff'; ctx.textBaseline='middle';
   let nf=h*0.42; ctx.font=`700 ${nf}px ${PF}`;
@@ -142,16 +145,14 @@ function drawA4(ctx,W,H,d){
   ctx.fillStyle=C.navyH; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
   ctx.font=`500 ${H*0.02}px ${PF}`; lsText(ctx,'RELEVAMIENTO',W*0.22,H*0.072,H*0.001,'left');
   ctx.font=`700 ${H*0.026}px ${PF}`; lsText(ctx,'TRIGO ARGENTINO',W*0.22,H*0.097,0,'left');
-  ctx.fillStyle=C.blue; ctx.font=`700 ${H*0.011}px ${IN}`;
-  lsText(ctx,'INFORME PRELIMINAR',W*0.221,H*0.112,H*0.0016,'left');
   ctx.fillStyle=C.navy; ctx.textAlign='right';
   ctx.font=`700 ${H*0.0125}px ${IN}`; lsText(ctx,'CAMPAÑA',W*0.915,H*0.07,H*0.0018,'right');
   ctx.font=`700 ${H*0.015}px ${IN}`; lsText(ctx,CAMP,W*0.915,H*0.09,H*0.0014,'right');
 
   const mL=W*0.085, mR=W*0.915, colW=W*0.40, x2=W*0.515;
 
-  // RESULTADOS — PH + proteína (componente único con variación)
-  sectionTitle(ctx,'RESULTADOS',mL,H*0.165,H*0.021,'left');
+  // INFORME PRELIMINAR — PH + proteína (componente único con variación)
+  sectionTitle(ctx,'INFORME PRELIMINAR',mL,H*0.165,H*0.021,'left');
   const r1y=H*0.185, r1h=H*0.185;
   dataCard(ctx,mL,r1y,colW,r1h,{label:'PH (kg/hl)',value:dec(d.ph),
     variation:d.phVar, prevText:'vs. '+dec(d.phPrev)+' en '+CAMP_PREV});
@@ -161,11 +162,13 @@ function drawA4(ctx,W,H,d){
   ctx.font=`500 ${H*0.0108}px ${IN}`;
   ctx.fillText('Variación respecto a la campaña '+CAMP_PREV, W/2, r1y+r1h+H*0.012);
 
-  // GLUTEN — mismo componente (sin variación)
-  sectionTitle(ctx,'GLUTEN',mL,H*0.44,H*0.021,'left');
-  const g1y=H*0.455, g1h=H*0.105;
-  dataCard(ctx,mL,g1y,colW,g1h,{label:'Agua destilada',value:dec(d.glAgua)+'%'});
-  dataCard(ctx,x2,g1y,colW,g1h,{label:'Solución salina',value:dec(d.glSalina)+'%'});
+  // GLUTEN — ahora dentro de las tarjetas (sin título); leyenda de método debajo
+  const g1y=H*0.45, g1h=H*0.105;
+  dataCard(ctx,mL,g1y,colW,g1h,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%'});
+  dataCard(ctx,x2,g1y,colW,g1h,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%'});
+  ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.font=`500 ${H*0.0108}px ${IN}`;
+  ctx.fillText('EXPRESADOS POR MÉTODO DE ENSAYO UTILIZADO.', W/2, g1y+g1h+H*0.013);
 
   // TONELAJE + ZONA — dos títulos mismo tamaño y línea base
   const ty=H*0.615, tsz=H*0.021;
@@ -194,7 +197,7 @@ function drawX1(ctx,W,H,d){   // 1 · Portada
 
 function drawX2(ctx,W,H,d){   // 2 · PH y proteína
   ctx.fillStyle=C.xbg; ctx.fillRect(0,0,W,H); wheatStrip(ctx,W,H,0.17); topLine(ctx,W,H,2);
-  sectionTitle(ctx,'RESULTADOS',W/2,H*0.165,W*0.055,'center');
+  sectionTitle(ctx,'INFORME PRELIMINAR',W/2,H*0.165,W*0.05,'center');
   const bx=W*0.10, bw=W*0.80, h=H*0.275;
   dataCard(ctx,bx,H*0.205,bw,h,{label:'PH (kg/hl)',value:dec(d.ph),
     variation:d.phVar, prevText:'vs. '+dec(d.phPrev)+' en '+CAMP_PREV});
@@ -202,15 +205,14 @@ function drawX2(ctx,W,H,d){   // 2 · PH y proteína
     variation:d.protVar, prevText:'vs. '+dec(d.protPrev)+' en '+CAMP_PREV});
 }
 
-function drawX3(ctx,W,H,d){   // 3 · Gluten
+function drawX3(ctx,W,H,d){   // 3 · Gluten (dentro de las tarjetas; leyenda de método debajo)
   ctx.fillStyle=C.xbg; ctx.fillRect(0,0,W,H); wheatStrip(ctx,W,H,0.17); topLine(ctx,W,H,3);
-  sectionTitle(ctx,'GLUTEN',W/2,H*0.175,W*0.055,'center');
-  ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-  ctx.font=`500 ${W*0.026}px ${IN}`;
-  ctx.fillText('Gluten húmedo · dos métodos de análisis',W/2,H*0.215);
-  const gap=W*0.04, bw=(W*0.80-gap)/2, bx=W*0.10, h=H*0.33, y=H*0.30;
-  dataCard(ctx,bx,y,bw,h,{label:'Agua destilada',value:dec(d.glAgua)+'%'});
-  dataCard(ctx,bx+bw+gap,y,bw,h,{label:'Solución salina',value:dec(d.glSalina)+'%'});
+  const gap=W*0.04, bw=(W*0.80-gap)/2, bx=W*0.10, h=H*0.33, y=H*0.235;
+  dataCard(ctx,bx,y,bw,h,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%'});
+  dataCard(ctx,bx+bw+gap,y,bw,h,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%'});
+  ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.font=`500 ${W*0.025}px ${IN}`;
+  ctx.fillText('EXPRESADOS POR MÉTODO DE ENSAYO UTILIZADO.',W/2,y+h+H*0.035);
 }
 
 function drawX4(ctx,W,H,d){   // 4 · Tonelaje + zona
