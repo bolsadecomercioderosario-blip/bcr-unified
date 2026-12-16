@@ -70,11 +70,11 @@ function dataCard(ctx,x,y,w,h,o){
 function varLegend(ctx,cx,yTop,variation,fs){
   const v=String(variation||'').trim(); if(!v) return;
   const ar=varDir(v)==='down'?'▼  ':'▲  ', rest='  respecto a '+CAMP_PREV;
-  ctx.font=`500 ${fs}px ${IN}`; ctx.textBaseline='top'; ctx.textAlign='left';
+  ctx.font=`700 ${fs}px ${IN}`; ctx.textBaseline='top'; ctx.textAlign='left';
   const aw=ctx.measureText(ar).width, vw=ctx.measureText(v).width, rw=ctx.measureText(rest).width;
   let sx=cx-(aw+vw+rw)/2;
-  ctx.fillStyle=C.ocre; ctx.fillText(ar,sx,yTop);
-  ctx.fillStyle=C.mut;  ctx.fillText(v+rest,sx+aw,yTop);
+  ctx.fillStyle=C.ocre;  ctx.fillText(ar,sx,yTop);
+  ctx.fillStyle=C.navyH; ctx.fillText(v+rest,sx+aw,yTop);
   ctx.textAlign='center';
 }
 
@@ -154,16 +154,16 @@ function drawA4(ctx,W,H,d){
 
   // INFORME PRELIMINAR — 4 tarjetas del MISMO tamaño; cifra grande igual en las 4
   sectionTitle(ctx,'INFORME PRELIMINAR',mL,H*0.165,H*0.021,'left');
-  const cardH=H*0.16, numPx=H*0.07, legFs=H*0.0108, r1y=H*0.188, g1y=H*0.39;
+  const cardH=H*0.16, numPx=H*0.07, legFs=H*0.0135, r1y=H*0.188, g1y=H*0.39;
   dataCard(ctx,mL,r1y,colW,cardH,{label:'PH (kg/hl)',value:dec(d.ph),numPx});
   dataCard(ctx,x2,r1y,colW,cardH,{label:'Proteína (base 13,5%)',value:dec(d.prot)+'%',numPx});
-  varLegend(ctx,mL+colW/2,r1y+cardH+H*0.012,d.phVar,legFs);
-  varLegend(ctx,x2+colW/2,r1y+cardH+H*0.012,d.protVar,legFs);
+  varLegend(ctx,mL+colW/2,r1y+cardH+H*0.014,d.phVar,legFs);
+  varLegend(ctx,x2+colW/2,r1y+cardH+H*0.014,d.protVar,legFs);
   dataCard(ctx,mL,g1y,colW,cardH,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%',numPx});
   dataCard(ctx,x2,g1y,colW,cardH,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%',numPx});
-  ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='top';
-  ctx.font=`500 ${legFs}px ${IN}`;
-  ctx.fillText('Expresados por método de ensayo utilizado.', W/2, g1y+cardH+H*0.012);
+  ctx.fillStyle=C.navyH; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.font=`700 ${legFs}px ${IN}`;
+  ctx.fillText('Expresados por método de ensayo utilizado.', W/2, g1y+cardH+H*0.014);
 
   // TONELAJE + ZONA — dos títulos mismo tamaño y línea base
   const ty=H*0.615, tsz=H*0.021;
@@ -198,7 +198,7 @@ function drawX1(ctx,W,H,d){   // 1 · Portada
 function drawX2(ctx,W,H,d){   // 2 · PH y proteína
   ctx.fillStyle=C.xbg; ctx.fillRect(0,0,W,H); wheatStrip(ctx,W,H,0.17); topLine(ctx,W,H,2);
   sectionTitle(ctx,'INFORME PRELIMINAR',W/2,H*0.165,W*0.05,'center');
-  const bx=W*0.10, bw=W*0.80, h=H*0.25, numPx=H*0.11, legFs=W*0.025;
+  const bx=W*0.10, bw=W*0.80, h=H*0.25, numPx=H*0.11, legFs=W*0.03;
   dataCard(ctx,bx,H*0.20,bw,h,{label:'PH (kg/hl)',value:dec(d.ph),numPx});
   varLegend(ctx,W/2,H*0.20+h+H*0.012,d.phVar,legFs);
   dataCard(ctx,bx,H*0.52,bw,h,{label:'Proteína (base 13,5%)',value:dec(d.prot)+'%',numPx});
@@ -210,8 +210,8 @@ function drawX3(ctx,W,H,d){   // 3 · Gluten (dos tarjetas ancho completo, mismo
   const bx=W*0.10, bw=W*0.80, h=H*0.25, numPx=H*0.11;
   dataCard(ctx,bx,H*0.205,bw,h,{label:'Gluten (agua destilada)',value:dec(d.glAgua)+'%',numPx});
   dataCard(ctx,bx,H*0.50,bw,h,{label:'Gluten (solución salina)',value:dec(d.glSalina)+'%',numPx});
-  ctx.fillStyle=C.mut; ctx.textAlign='center'; ctx.textBaseline='top';
-  ctx.font=`500 ${W*0.025}px ${IN}`;
+  ctx.fillStyle=C.navyH; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.font=`700 ${W*0.03}px ${IN}`;
   ctx.fillText('Expresados por método de ensayo utilizado.',W/2,H*0.50+h+H*0.022);
 }
 
