@@ -54,6 +54,7 @@ const BLOCK_BADGE = {
 // marcado (**negrita** / *cursiva*) para que la tarjeta no muestre los asteriscos.
 function previewSnippet(text, maxWords = 22) {
     const clean = (text || '').trim()
+        .replace(/\[([^\]]+?)\]\([^)]*\)/g, '$1')
         .replace(/\*\*(.+?)\*\*/g, '$1')
         .replace(/\*(.+?)\*/g, '$1')
         .replace(/\s+/g, ' ');
@@ -407,7 +408,8 @@ function openConectadosEditor(act) {
                 <div id="editor-fmt" style="display: flex; align-items: center; gap: 0.4rem;">
                     <button type="button" id="fmt-bold" title="Negrita" style="width: 30px; height: 28px; border: 1px solid var(--border); background: white; border-radius: 0.4rem; font-weight: 800; cursor: pointer;">B</button>
                     <button type="button" id="fmt-italic" title="Cursiva" style="width: 30px; height: 28px; border: 1px solid var(--border); background: white; border-radius: 0.4rem; font-style: italic; font-family: Georgia, serif; cursor: pointer;">I</button>
-                    <span style="font-size: 0.72rem; color: var(--text-muted);">Seleccioná texto y tocá B o I — en el newsletter se ve en negrita/cursiva.</span>
+                    <button type="button" id="fmt-link" title="Insertar enlace" style="width: 30px; height: 28px; border: 1px solid var(--border); background: white; border-radius: 0.4rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i data-lucide="link" style="width: 15px; height: 15px;"></i></button>
+                    <span style="font-size: 0.72rem; color: var(--text-muted);">Seleccioná texto y tocá B, I o 🔗 — en el newsletter se ve en negrita/cursiva/enlace.</span>
                 </div>
 
                 <!-- Textarea: protagonista, llena todo el alto disponible -->
@@ -450,6 +452,25 @@ function openConectadosEditor(act) {
     };
     overlay.querySelector('#fmt-bold').onclick = () => wrapSelection('**');
     overlay.querySelector('#fmt-italic').onclick = () => wrapSelection('*');
+
+    // --- Enlace: envuelve la selección como [texto](url) ---
+    // Se guarda con esa sintaxis en conectados_text; el generador del newsletter
+    // la convierte en <a href="url">texto</a> al exportar el HTML.
+    overlay.querySelector('#fmt-link').onclick = () => {
+        const s = inputBody.selectionStart, e = inputBody.selectionEnd, v = inputBody.value;
+        const sel = v.slice(s, e);
+        let url = prompt('Pegá el enlace (URL):', 'https://');
+        if (url === null) return;               // canceló
+        url = url.trim();
+        if (!url || url === 'https://') return;  // vacío o sin completar
+        if (!/^(https?:\/\/|mailto:)/i.test(url)) url = 'https://' + url;
+        const text = sel || 'enlace';
+        inputBody.value = v.slice(0, s) + `[${text}](${url})` + v.slice(e);
+        inputBody.focus();
+        // Dejar seleccionado el texto del enlace (entre los corchetes)
+        inputBody.selectionStart = s + 1;
+        inputBody.selectionEnd = s + 1 + text.length;
+    };
 
     // Re-pinta la tira de imagen según haya o no imagen actual.
     function rerenderImageStrip() {

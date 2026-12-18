@@ -39,11 +39,18 @@ function uniqueContainerId() {
  * párrafos.
  */
 // Convierte el marcado liviano a HTML DESPUÉS de escapar, así solo introducimos
-// nuestras propias etiquetas (<strong>/<em>) y no hay riesgo de inyección:
-//   **negrita**  → <strong>…</strong>
-//   *cursiva*    → <em>…</em>
+// nuestras propias etiquetas (<strong>/<em>/<a>) y no hay riesgo de inyección:
+//   [texto](url)  → <a href="url">texto</a>   (solo http/https/mailto)
+//   **negrita**   → <strong>…</strong>
+//   *cursiva*     → <em>…</em>
+// Los links se resuelven ANTES que negrita/cursiva para poder tener negrita/
+// cursiva dentro del texto del enlace. La URL ya viene escapada por escapeHtml
+// (las comillas pasaron a &quot;), así que no puede romper el atributo href; y
+// al exigir el prefijo http/https/mailto se descartan esquemas como javascript:.
 function applyInlineFormat(escaped) {
     return escaped
+        .replace(/\[([^\]]+?)\]\((https?:\/\/[^)\s]+|mailto:[^)\s]+)\)/g,
+            '<a href="$2" target="_blank" rel="noopener" style="color: #0742ab; text-decoration: underline;">$1</a>')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>');
 }
